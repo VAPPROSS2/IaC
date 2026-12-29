@@ -55,3 +55,9 @@ ansible-playbook -i inventory site.yml
   "unassigned_shards": 0
 }
 ```
+
+## Состояние кластера после установки
+
+Скриншот терминала с фрагментами [журнала GitHub Actions №52545244439](https://github.com/VAPPROSS2/IaC/actions/runs/52545244439).
+
+![Состояние кластера после установки](check.png)

@@ -21,3 +21,9 @@ operator OK
 ```
 
 [Проверка на GitHub](https://github.com/VAPPROSS2/IaC/actions/runs/52542883259)
+
+## Проверка политик и запросы к OPA
+
+Скриншот терминала с фрагментами [журнала GitHub Actions №52544819780](https://github.com/VAPPROSS2/IaC/actions/runs/52544819780).
+
+![Проверка политик и запросы к OPA](check.png)
