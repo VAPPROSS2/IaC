@@ -1,0 +1,19 @@
+{
+  "input": {
+    "name": "reader",
+    "role": {
+      "cluster_permissions": [],
+      "index_permissions": [
+        {
+          "index_patterns": [
+            "logs*"
+          ],
+          "allowed_actions": [
+            "read"
+          ]
+        }
+      ],
+      "tenant_permissions": []
+    }
+  }
+}

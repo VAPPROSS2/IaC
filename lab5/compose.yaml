@@ -1,0 +1,9 @@
+services:
+  opa:
+    image: openpolicyagent/opa:1.4.2-static
+    ports: ["127.0.0.1:8181:8181"]
+    volumes:
+      - ./roles.rego:/rules/roles.rego:ro
+      - ./reference.json:/rules/reference.json:ro
+      - ./roles_test.rego:/tests/roles_test.rego:ro
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "/rules"]

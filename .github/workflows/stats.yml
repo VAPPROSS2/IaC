@@ -28,7 +28,7 @@ jobs:
     container: golang:1.25-bookworm
     steps:
       - uses: actions/checkout@v4
-      - run: cd lab4 && go build -o "$GITHUB_WORKSPACE/$BUILD_PATH" .
+      - run: cd lab4 && go build -buildvcs=false -o "$GITHUB_WORKSPACE/$BUILD_PATH" .
       - uses: actions/upload-artifact@v4
         with:
           name: stats
