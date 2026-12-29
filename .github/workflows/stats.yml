@@ -1,0 +1,48 @@
+name: Go statistics
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  BUILD_PATH: lab4/bin/stats
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: golang:1.25-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd lab4 && go test -v ./...
+  format:
+    runs-on: ubuntu-latest
+    container: golang:1.25-bookworm
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gofmt -d lab4
+          test -z "$(gofmt -l lab4)"
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    container: golang:1.25-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd lab4 && go build -o "$GITHUB_WORKSPACE/$BUILD_PATH" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stats
+          path: ${{ env.BUILD_PATH }}
+          if-no-files-found: error
+  deploy:
+    needs: build
+    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: stats
+          path: lab4/bin
+      - run: |
+          chmod +x "$BUILD_PATH"
+          "$BUILD_PATH" 1 2 3 4 5
