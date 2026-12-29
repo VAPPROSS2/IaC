@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+lab1/inventory
+lab4/bin/
+*.pem
+*.key

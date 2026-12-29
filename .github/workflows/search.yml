@@ -14,10 +14,31 @@ jobs:
         run: |
           python3 -m venv /tmp/controller
           /tmp/controller/bin/pip install -q 'ansible-core==2.17.*' 'molecule==24.9.0'
+      - name: Cache native packages
+        uses: actions/cache/restore@v4
+        id: packages
+        with:
+          path: /tmp/os-debs
+          key: os-deb-3.8.0-v1
+      - name: Download packages in parallel
+        run: |
+          mkdir -p /tmp/os-debs
+          for p in opensearch opensearch-dashboards; do
+            f=$p-3.8.0-linux-x64.deb
+            test -s "/tmp/os-debs/$f" || curl -fsSL --retry 3 "https://artifacts.opensearch.org/releases/bundle/$p/3.8.0/$f" -o "/tmp/os-debs/$f" &
+          done
+          wait
+          for f in /tmp/os-debs/*.deb; do dpkg-deb -f "$f" Version; done
+      - uses: actions/cache/save@v4
+        if: steps.packages.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/os-debs
+          key: os-deb-3.8.0-v1
       - name: Test on disposable runner
         working-directory: lab2
         env:
           LAB_HOST: localhost
+          OS_DEB_DIR: /tmp/os-debs
           LAB_CONNECTION: local
         run: |
           export LAB_USER="$(whoami)"
@@ -26,6 +47,7 @@ jobs:
             echo "::add-mask::$pw"
             export "OS_$key=$pw"
           done
+          unset JAVA_HOME
           source /tmp/controller/bin/activate
           molecule test
       - if: failure()

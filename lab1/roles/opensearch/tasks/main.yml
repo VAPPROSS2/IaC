@@ -27,9 +27,11 @@
     manager: apt
 - name: Install native release packages without premature startup
   apt:
-    deb: "https://artifacts.opensearch.org/releases/bundle/{{ item }}/{{ os_version }}/{{ item }}-{{ os_version }}-linux-x64.deb"
+    deb: "{{ lookup('env', 'OS_DEB_DIR') | default('https://artifacts.opensearch.org/releases/bundle/' ~ item ~ '/' ~ os_version, true) }}/{{ item }}-{{ os_version }}-linux-x64.deb"
     policy_rc_d: 101
   environment:
+    OPENSEARCH_JAVA_HOME: /usr/share/opensearch/jdk
+    JAVA_HOME: /usr/share/opensearch/jdk
     OPENSEARCH_INITIAL_ADMIN_PASSWORD: "{{ os_admin }}"
   loop: "{{ os_services }}"
   when: item not in ansible_facts.packages or ansible_facts.packages[item][0].version != os_version
