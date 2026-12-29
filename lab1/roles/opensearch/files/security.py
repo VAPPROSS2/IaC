@@ -16,7 +16,7 @@ def api(method, path, data=None):
     if response.status_code == 404 and method == "GET":
         return {}
     response.raise_for_status()
-    if method == "PUT":
+    if method == "PUT" and not path.startswith(security + "roles/"):
         print("updated", path)
     return response.json()
 
@@ -38,8 +38,20 @@ if not api("GET", "/_data_stream/logs").get("data_streams"):
 for name, role in roles.items():
     path = security + "roles/" + name
     current = api("GET", path).get(name, {})
-    if any(current.get(key) != value for key, value in role.items()):
+    # The REST API expands omitted field restrictions to empty lists.
+    def canonical(value):
+        if isinstance(value, dict):
+            return {k: canonical(v) for k, v in value.items()
+                    if v not in ([], "", None, {})}
+        if isinstance(value, list):
+            return sorted([canonical(v) for v in value], key=str)
+        return value
+
+    actual = {k: current.get(k) for k in role}
+    if not current or canonical(actual) != canonical(role):
         api("PUT", path, role)
+        if api("GET", path).get(name, {}) != current:
+            print("updated", path)
     user = "lab_" + name
     path = security + "internalusers/" + user
     if not api("GET", path).get(user):

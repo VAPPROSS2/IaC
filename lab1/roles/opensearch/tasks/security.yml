@@ -12,3 +12,5 @@
   register: provision
   changed_when: "'updated' in provision.stdout"
   no_log: true
+- debug:
+    var: provision.stdout_lines

@@ -29,3 +29,29 @@ ansible-playbook -i inventory site.yml
 Роль сохраняет vm.max_map_count, настраивает single-node и heap, оставляет пакетную TLS-конфигурацию. Обработчики применяют изменения, systemd обеспечивает автозапуск. Проверка ожидает один узел и green или yellow. На одном узле реплики могут оставаться неназначенными. Затем проверяется /api/status Dashboards. Демонстрационные сертификаты и сервисная учётная запись предназначены только для закрытого стенда.
 
 Для просмотра с компьютера откройте туннель `ssh -N -L 9200:127.0.0.1:9200 -L 5601:127.0.0.1:5601 debian@АДРЕС`. В другом терминале выполните `curl -ksS -u admin https://127.0.0.1:9200/_cluster/health?pretty`. Интерфейс доступен на http://127.0.0.1:5601.
+
+## Результат
+
+[Лог от 29 декабря 2026](https://github.com/VAPPROSS2/IaC/actions/runs/52543828520/job/162568229046). На этапе converge оба сервиса прошли проверку. Вывод GET /_cluster/health из Ansible:
+
+```json
+{
+  "active_primary_shards": 2,
+  "active_shards": 2,
+  "active_shards_percent_as_number": 100,
+  "cluster_name": "annin",
+  "delayed_unassigned_shards": 0,
+  "discovered_cluster_manager": true,
+  "discovered_master": true,
+  "initializing_shards": 0,
+  "number_of_data_nodes": 1,
+  "number_of_in_flight_fetch": 0,
+  "number_of_nodes": 1,
+  "number_of_pending_tasks": 0,
+  "relocating_shards": 0,
+  "status": "green",
+  "task_max_waiting_in_queue_millis": 0,
+  "timed_out": false,
+  "unassigned_shards": 0
+}
+```
