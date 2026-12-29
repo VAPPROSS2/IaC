@@ -1,5 +1,7 @@
 name: Native OpenSearch
-on: push
+on:
+  push:
+    paths: ["lab1/**", "lab2/**", ".github/workflows/search.yml"]
 permissions:
   contents: read
 jobs:
@@ -27,4 +29,4 @@ jobs:
           source /tmp/controller/bin/activate
           molecule test
       - if: failure()
-        run: sudo journalctl -u opensearch -u opensearch-dashboards -n 30 --no-pager
+        run: sudo tail -n 25 /var/log/opensearch/install_demo_configuration.log || true; sudo journalctl -u opensearch -u opensearch-dashboards -n 30 --no-pager

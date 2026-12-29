@@ -1,5 +1,7 @@
 name: OPA
-on: push
+on:
+  push:
+    paths: ["lab5/**", "**/roles.json", ".github/workflows/opa.yml"]
 permissions:
   contents: read
 jobs:

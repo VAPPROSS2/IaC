@@ -1,6 +1,7 @@
 name: Go statistics
 on:
   push:
+    paths: ["lab4/**", ".github/workflows/stats.yml"]
   workflow_dispatch:
 permissions:
   contents: read

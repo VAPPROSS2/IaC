@@ -33,7 +33,6 @@
     OPENSEARCH_INITIAL_ADMIN_PASSWORD: "{{ os_admin }}"
   loop: "{{ os_services }}"
   when: item not in ansible_facts.packages or ansible_facts.packages[item][0].version != os_version
-  no_log: true
   notify: [Restart search, Restart dashboard]
 - name: Preserve package TLS and security configuration
   blockinfile:
