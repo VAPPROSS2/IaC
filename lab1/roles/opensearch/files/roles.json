@@ -1,0 +1,5 @@
+{
+  "writer": {"cluster_permissions": [], "index_permissions": [{"index_patterns": ["logs"], "allowed_actions": ["indices:data/write/index*"]}], "tenant_permissions": []},
+  "reader": {"cluster_permissions": [], "index_permissions": [{"index_patterns": ["logs*"], "allowed_actions": ["read"]}], "tenant_permissions": []},
+  "operator": {"cluster_permissions": ["cluster:monitor/*", "cluster:admin/settings/update"], "index_permissions": [], "tenant_permissions": []}
+}

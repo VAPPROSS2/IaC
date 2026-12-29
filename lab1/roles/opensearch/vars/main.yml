@@ -1,0 +1,4 @@
+os_api: "https://127.0.0.1:{{ os_port }}"
+os_services:
+  - opensearch
+  - opensearch-dashboards

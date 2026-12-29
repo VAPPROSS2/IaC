@@ -1,0 +1,10 @@
+- name: Restart search
+  systemd_service:
+    name: opensearch
+    state: restarted
+    daemon_reload: true
+- name: Restart dashboard
+  systemd_service:
+    name: opensearch-dashboards
+    state: restarted
+    daemon_reload: true

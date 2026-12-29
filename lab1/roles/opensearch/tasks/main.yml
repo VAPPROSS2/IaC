@@ -1,0 +1,87 @@
+- name: Validate dedicated host and settings
+  assert:
+    that:
+      - ansible_os_family == 'Debian'
+      - ansible_architecture == 'x86_64'
+      - os_admin | length >= 12
+      - os_heap is match('^[1-9][0-9]*[mg]$')
+      - os_version is match('^3[.][0-9]+[.][0-9]+$')
+      - os_port | int != dash_port | int
+  no_log: true
+- name: Install prerequisites
+  apt:
+    name: [ca-certificates, python3-requests, procps, curl]
+    update_cache: true
+    cache_valid_time: 3600
+- name: Persist mapping limit
+  copy:
+    src: 90-opensearch.conf
+    dest: /etc/sysctl.d/90-opensearch.conf
+    mode: '0644'
+- command: sysctl -n vm.max_map_count
+  register: maps
+  changed_when: false
+- command: sysctl -p /etc/sysctl.d/90-opensearch.conf
+  when: maps.stdout | int < 262144
+- package_facts:
+    manager: apt
+- name: Install native release packages without premature startup
+  apt:
+    deb: "https://artifacts.opensearch.org/releases/bundle/{{ item }}/{{ os_version }}/{{ item }}-{{ os_version }}-linux-x64.deb"
+    policy_rc_d: 101
+  environment:
+    OPENSEARCH_INITIAL_ADMIN_PASSWORD: "{{ os_admin }}"
+  loop: "{{ os_services }}"
+  when: item not in ansible_facts.packages or ansible_facts.packages[item][0].version != os_version
+  no_log: true
+  notify: [Restart search, Restart dashboard]
+- name: Preserve package TLS and security configuration
+  blockinfile:
+    path: /etc/opensearch/opensearch.yml
+    block: "{{ lookup('template','opensearch.yml.j2') }}"
+  notify: Restart search
+- name: Set heap
+  lineinfile:
+    path: /etc/opensearch/jvm.options
+    regexp: "^-Xm{{ item }}"
+    line: "-Xm{{ item }}{{ os_heap }}"
+  loop: [s, x]
+  notify: Restart search
+- meta: flush_handlers
+- systemd_service:
+    name: opensearch
+    enabled: true
+    state: started
+- import_tasks: ../tests/health.yml
+- name: Read local service credentials from package configuration
+  slurp:
+    src: /etc/opensearch-dashboards/opensearch_dashboards.yml
+  register: dash_config
+  no_log: true
+- name: Configure dashboard
+  template:
+    src: opensearch_dashboards.yml.j2
+    dest: /etc/opensearch-dashboards/opensearch_dashboards.yml
+    group: opensearch-dashboards
+    mode: '0640'
+  vars:
+    os_dash_password: "{{ (dash_config.content | b64decode | from_yaml)['opensearch.password'] | default('kibanaserver') }}"
+  no_log: true
+  notify: Restart dashboard
+- meta: flush_handlers
+- systemd_service:
+    name: opensearch-dashboards
+    state: started
+    enabled: true
+- uri:
+    url: "http://127.0.0.1:{{ dash_port }}/api/status"
+    url_username: admin
+    url_password: "{{ os_admin }}"
+    force_basic_auth: true
+  register: dashboard
+  until: dashboard.status == 200
+  retries: "{{ os_attempts }}"
+  delay: 4
+  no_log: true
+- import_tasks: security.yml
+  when: os_security | bool

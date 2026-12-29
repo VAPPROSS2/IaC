@@ -1,0 +1,19 @@
+- hosts: node
+  gather_facts: false
+  tasks:
+    - name: Check health and RBAC
+      script: verify.py
+      args:
+        executable: /usr/bin/python3
+      environment:
+        ADMIN: "{{ lookup('env','OS_ADMIN') }}"
+        WRITER: "{{ lookup('env','OS_WRITER') }}"
+        READER: "{{ lookup('env','OS_READER') }}"
+        OPERATOR: "{{ lookup('env','OS_OPERATOR') }}"
+      register: result
+      no_log: true
+      failed_when: false
+    - debug:
+        var: result.stdout_lines
+    - assert:
+        that: result.rc == 0

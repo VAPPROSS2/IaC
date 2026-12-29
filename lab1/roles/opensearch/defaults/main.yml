@@ -1,0 +1,8 @@
+os_version: '3.8.0'
+os_cluster: annin
+os_heap: 1g
+os_port: 9200
+dash_port: 5601
+os_attempts: 45
+os_security: false
+os_admin: "{{ lookup('env','OS_ADMIN') }}"

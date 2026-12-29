@@ -1,0 +1,30 @@
+name: Native OpenSearch
+on: push
+permissions:
+  contents: read
+jobs:
+  molecule:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install controller
+        run: |
+          python3 -m venv /tmp/controller
+          /tmp/controller/bin/pip install -q 'ansible-core==2.17.*' 'molecule==24.9.0'
+      - name: Test on disposable runner
+        working-directory: lab2
+        env:
+          LAB_HOST: localhost
+          LAB_CONNECTION: local
+        run: |
+          export LAB_USER="$(whoami)"
+          for key in ADMIN WRITER READER OPERATOR; do
+            pw="$(openssl rand -hex 16)Z9!x"
+            echo "::add-mask::$pw"
+            export "OS_$key=$pw"
+          done
+          source /tmp/controller/bin/activate
+          molecule test
+      - if: failure()
+        run: sudo journalctl -u opensearch -u opensearch-dashboards -n 30 --no-pager

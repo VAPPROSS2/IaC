@@ -1,0 +1,14 @@
+- name: Wait for operational single-node cluster
+  uri:
+    url: "{{ os_api }}/_cluster/health"
+    url_username: admin
+    url_password: "{{ os_admin }}"
+    force_basic_auth: true
+    validate_certs: false
+  register: health
+  until: health.status == 200 and health.json.status in ['yellow','green'] and health.json.number_of_nodes == 1
+  retries: "{{ os_attempts }}"
+  delay: 4
+  no_log: true
+- debug:
+    var: health.json

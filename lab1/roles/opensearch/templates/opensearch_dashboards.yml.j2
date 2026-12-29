@@ -1,0 +1,8 @@
+server.host: "127.0.0.1"
+server.port: {{ dash_port }}
+opensearch.hosts: ["{{ os_api }}"]
+opensearch.ssl.verificationMode: none
+opensearch.username: "kibanaserver"
+opensearch.password: "{{ os_dash_password }}"
+opensearch.requestHeadersAllowlist: [authorization, securitytenant]
+opensearch_security.multitenancy.enabled: true

@@ -1,0 +1,4 @@
+- hosts: search
+  become: true
+  roles:
+    - opensearch

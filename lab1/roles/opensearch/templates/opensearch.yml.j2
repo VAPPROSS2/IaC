@@ -1,0 +1,7 @@
+cluster.name: "{{ os_cluster }}"
+node.name: node-1
+network.host: 127.0.0.1
+http.port: {{ os_port }}
+discovery.type: single-node
+path.data: /var/lib/opensearch
+path.logs: /var/log/opensearch

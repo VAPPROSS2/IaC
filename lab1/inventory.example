@@ -1,0 +1,2 @@
+[search]
+node ansible_host=192.0.2.18 ansible_user=debian

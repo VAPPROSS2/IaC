@@ -1,0 +1,14 @@
+- name: Install least-privilege roles
+  script: security.py
+  args:
+    executable: /usr/bin/python3
+  environment:
+    API: "{{ os_api }}"
+    ADMIN: "{{ os_admin }}"
+    ROLES: "{{ lookup('file','roles.json') | from_json | to_json }}"
+    WRITER: "{{ lookup('env','OS_WRITER') }}"
+    READER: "{{ lookup('env','OS_READER') }}"
+    OPERATOR: "{{ lookup('env','OS_OPERATOR') }}"
+  register: provision
+  changed_when: "'updated' in provision.stdout"
+  no_log: true

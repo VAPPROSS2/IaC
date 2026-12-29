@@ -1,0 +1,21 @@
+driver:
+  name: default
+  options:
+    managed: false
+platforms:
+  - name: node
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/../lab1/roles"
+  inventory:
+    host_vars:
+      node:
+        ansible_host: "${LAB_HOST}"
+        ansible_user: "${LAB_USER}"
+        ansible_connection: "${LAB_CONNECTION:-ssh}"
+        ansible_python_interpreter: /usr/bin/python3
+verifier:
+  name: ansible
+scenario:
+  test_sequence: [syntax, converge, idempotence, verify]
