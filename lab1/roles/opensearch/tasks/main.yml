@@ -35,11 +35,18 @@
     OPENSEARCH_INITIAL_ADMIN_PASSWORD: "{{ os_admin }}"
   loop: "{{ os_services }}"
   when: item not in ansible_facts.packages or ansible_facts.packages[item][0].version != os_version
-  notify: [Restart search, Restart dashboard]
-- name: Preserve package TLS and security configuration
+  notify: Restart search
+- name: Reserve the managed section
   blockinfile:
     path: /etc/opensearch/opensearch.yml
     block: "{{ lookup('template','opensearch.yml.j2') }}"
+  notify: Restart search
+- name: Remove conflicting package settings outside the managed block
+  replace:
+    path: /etc/opensearch/opensearch.yml
+    regexp: '^(cluster\.initial_cluster_manager_nodes|network\.host|node\.name|cluster\.name|discovery\.type|http\.port|path\.data|path\.logs):[^\n]*$'
+    before: '# BEGIN ANSIBLE MANAGED BLOCK'
+    replace: ''
   notify: Restart search
 - name: Set heap
   lineinfile:
@@ -59,6 +66,10 @@
     src: /etc/opensearch-dashboards/opensearch_dashboards.yml
   register: dash_config
   no_log: true
+- name: Select dashboard service password
+  set_fact:
+    dashboard_secret: "{{ (dash_config.content | b64decode | from_yaml)['opensearch.password'] | default('kibanaserver') }}"
+  no_log: true
 - name: Configure dashboard
   template:
     src: opensearch_dashboards.yml.j2
@@ -66,7 +77,7 @@
     group: opensearch-dashboards
     mode: '0640'
   vars:
-    os_dash_password: "{{ (dash_config.content | b64decode | from_yaml)['opensearch.password'] | default('kibanaserver') }}"
+    os_dash_password: "{{ dashboard_secret }}"
   no_log: true
   notify: Restart dashboard
 - meta: flush_handlers

@@ -51,4 +51,7 @@ jobs:
           source /tmp/controller/bin/activate
           molecule test
       - if: failure()
-        run: sudo tail -n 25 /var/log/opensearch/install_demo_configuration.log || true; sudo journalctl -u opensearch -u opensearch-dashboards -n 30 --no-pager
+        run: |
+          sudo tail -n 25 /var/log/opensearch/install_demo_configuration.log || true
+          sudo journalctl -u opensearch -u opensearch-dashboards -n 25 --no-pager
+          sudo tail -n 30 /var/log/opensearch/annin.log || true
