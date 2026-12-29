@@ -1,0 +1,9 @@
+.vagrant/
+output-astra/
+*.box
+*.tar
+*.qcow2
+*.ova
+*.vmdk
+ssh.config
+*.pkrvars.hcl

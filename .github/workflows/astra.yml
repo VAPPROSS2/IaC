@@ -1,0 +1,18 @@
+name: Astra preflight
+on:
+  push:
+    paths: ["lab3/**", ".github/workflows/astra.yml"]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-packer@v3
+      - working-directory: lab3
+        run: |
+          bash -n bootstrap.sh
+          bash -n build.sh
+          ruby -c Vagrantfile
+          packer validate -syntax-only .
