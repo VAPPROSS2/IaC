@@ -1,11 +1,3 @@
-packer {
-  required_plugins {
-    qemu = {
-      version = "~> 1.1"
-      source  = "github.com/hashicorp/qemu"
-    }
-  }
-}
 variable "source_disk" { type = string }
 variable "checksum" { type = string }
 variable "key" { type = string }
@@ -15,6 +7,10 @@ source "qemu" "astra" {
   iso_url          = var.source_disk
   iso_checksum     = var.checksum
   disk_image       = true
+  disk_size        = 51200
+  skip_compaction  = true
+  ssh_handshake_attempts = 80
+  qemuargs = [["-cpu", "host"], ["-serial", "file:serial.log"]]
   format           = "qcow2"
   accelerator      = "kvm"
   disk_interface   = "virtio"
@@ -24,8 +20,8 @@ source "qemu" "astra" {
   cpus             = 2
   ssh_username     = var.user
   ssh_private_key_file = var.key
-  ssh_timeout      = "12m"
-  shutdown_command = "sudo -n shutdown -h now"
+  ssh_timeout      = "5m"
+  shutdown_command = "shutdown -h now"
   output_directory = "output-astra"
   vm_name          = "box.img"
 }
@@ -35,9 +31,9 @@ build {
   provisioner "shell" {
     inline = [
       "test -s /etc/astra_version",
-      "sudo -n apt-get update",
-      "sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io debootstrap rsync",
-      "sudo -n systemctl enable docker"
+      "apt-get -o Acquire::Retries=3 update",
+      "env DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y docker.io debootstrap rsync",
+      "systemctl enable docker && debootstrap --version && docker --version"
     ]
   }
 }

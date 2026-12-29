@@ -7,3 +7,11 @@ output-astra/
 *.vmdk
 ssh.config
 *.pkrvars.hcl
+guest-key*
+vagrant-home/
+tools/
+*.log
+packer_cache/
+*.mf
+*.ovf
+inspect.xml

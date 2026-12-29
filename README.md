@@ -34,7 +34,7 @@ operator POST /logs/_doc?op_type=create 403
 admin DELETE /outside-94b64888945447e081636b2eb8509589 200
 ```
 
-[ЛР3 — проверка синтаксиса](https://github.com/VAPPROSS2/IaC/actions/runs/52543828452). Для полной сборки нужен диск Astra и репозиторий пакетов. PR в учебный проект не отправлен.
+[ЛР3 — сборка и скриншоты](lab3/README.md). Packer и Vagrant запустили Astra Linux в KVM. На хосте проверен контейнер `annin/astra:base` размером 200 МБ.
 
 [ЛР4 — успешный pipeline](https://github.com/VAPPROSS2/IaC/actions/runs/52543326765). Проверка gofmt оставлена неблокирующей по заданию.
 

@@ -1,0 +1,11 @@
+export PATH="$PWD/tools/usr/bin:$PATH"
+export LIBGUESTFS_BACKEND=direct
+export VAGRANT_HOME="$PWD/vagrant-home"
+export VAGRANT_DEFAULT_PROVIDER=libvirt
+export VAGRANT_CHECKPOINT_DISABLE=1
+export CHECKPOINT_DISABLE=1
+export PKR_VAR_source_disk="$PWD/astra.qcow2"
+export PKR_VAR_user=root
+export PKR_VAR_key="$PWD/guest-key"
+export ASTRA_SUITE=1.8_x86-64
+export ASTRA_MIRROR=https://dl.astralinux.ru/astra/stable/1.8_x86-64/repository-main

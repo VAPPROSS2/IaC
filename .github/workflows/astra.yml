@@ -12,7 +12,6 @@ jobs:
       - uses: hashicorp/setup-packer@v3
       - working-directory: lab3
         run: |
-          bash -n bootstrap.sh
-          bash -n build.sh
+          for script in *.sh; do bash -n "$script"; done
           ruby -c Vagrantfile
           packer validate -syntax-only .
