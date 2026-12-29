@@ -27,13 +27,21 @@ if min(map(len, passwords)) < 12 or len(set(passwords + [env["ADMIN"]])) != 4:
     raise ValueError("Use four distinct strong passwords")
 
 template = {"index_patterns": ["logs"], "data_stream": {},
-            "template": {"settings": {"number_of_replicas": 0}}}
+            "template": {"settings": {"number_of_replicas": 0},
+                         "mappings": {"properties": {
+                             "@timestamp": {"type": "date"},
+                             "message": {"type": "keyword"}
+                         }}}}
 path = "/_index_template/annin-logs"
 existing = api("GET", path).get("index_templates", [])
-if not existing or "data_stream" not in existing[0]["index_template"] or existing[0]["index_template"]["index_patterns"] != ["logs"]:
+if not existing or existing[0]["index_template"].get("template", {}).get("mappings", {}).get("properties", {}).get("message", {}).get("type") != "keyword" or "data_stream" not in existing[0]["index_template"] or existing[0]["index_template"]["index_patterns"] != ["logs"]:
     api("PUT", path, template)
 if not api("GET", "/_data_stream/logs").get("data_streams"):
     api("PUT", "/_data_stream/logs", {})
+else:
+    mappings = api("GET", "/logs/_mapping")
+    if any("message" not in m["mappings"].get("properties", {}) for m in mappings.values()):
+        api("PUT", "/logs/_mapping", template["template"]["mappings"])
 
 for name, role in roles.items():
     path = security + "roles/" + name
